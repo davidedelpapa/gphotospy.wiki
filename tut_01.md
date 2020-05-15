@@ -2,7 +2,8 @@
 
 A [gphotospy](https://github.com/davidedelpapa/gphotospy) tutorial.
 
-Chanches are that if you have an Android device with a Google account connected to it, you have already lots of media saved in [Google Photos](https://photos.google.com/). How can we interact with this data in Pyhton? Google has the offical support only for PHP and Java; otherwise, we should really interact with it through REST.
+Chances are that if you have an Android device with a Google account connected to it, you have already lots of media saved in [Google Photos](https://photos.google.com/). How can we interact with this data in Pyhton? Google has the [offical support](https://developers.google.com/photos/library/guides/client-libraries) only for PHP and Java; otherwise, we should really interact with it through REST.
+
 Gphotospy is an unofficial python package that tries to fill in this gap.
 
 ## Set up OAuth authentication keys
@@ -11,36 +12,46 @@ To start we need to set up the OAuth authentication keys and enable Google Photo
 
 Point your browser to the [Google Console](https://console.developers.google.com/).
 On the bar select the dropdown near the current project to create a new project
+
 [[img/tut01/create_new_project_1.jpg]]
 
-Set up a new project.
+Create the new project (button on the right).
+
 [[img/tut01/create_new_project_2.jpg]]
+
 I called mine `gPhotoSpy`
 
 Then on the burgher menu select: `Api & Services` > `Library`.
+
 [[img/tut01/get_to_APILibrary.jpg]]
 
-In the library, search for "photos", select `Photo Library API`
+In the library, search for "Photo", select `Photo Library API`
+
 [[img/tut01/get_to_Photo_API.jpg]]
 
 Then, click on the `ENABLE` button: it changes to `MANAGE` once clicked.
+
 [[img/tut01/get_to_Photo_API2.jpg]]
 
 If you click to `MANAGE` it gets you straight to the Google Photo API Management page.
+
 [[img/tut01/API_management.jpg]]
 
 On the `API & Services, Photo Library API` select `Credentials`
+
 [[img/tut01/API_credentials.jpg]]
 
-Then, select the `+CREDENTIALS` and select in the dropdown `OAuth client ID`.
+Then, select the `+CREDENTIALS` and select in the dropdown that appears: `OAuth client ID`.
 
 Select the type of app to be created (**for desktop application select "other"**, the last one!) and give it a name. (I used `gPhotoSpyOAuth` as name, but any will do)
+
 [[img/tut01/API_credentials2.jpg]]
 
 **Watchout!** If you are an occasional user, you should before this thing select the authorization display (`OAuth Consent Screen`), and make it public, if you are not a g-Suite user (\$\$\$). If you have never done it before the interface already prompts you to do so at this point, so follow the link and instructions.
 
 Don't bother saving the keys right away, in fact, coming back to the main interface, you can download it as a `.json` file, which is more useful.
 Select in the row of the OAuth 2.0 Client ID just created the download button (rightmost one; in the following image is in the bottom-right corner).
+
 [[img/tut01/DownloadAPIKey.jpg]]
 
 Download the `.json` file in the root of the project, and give it a meaningful name (because it must be used afterwards).
@@ -59,7 +70,9 @@ pip install gphotospy
 
 It will install the official Google packages _google-api-python-client_, _google-auth-httplib2_, _google-auth-oauthlib_, and the _oauth2client_ if not already installed.
 
-We will need also a library to handle images: PIL(Pilow); so if you do not have it installed, remember to
+We will need also a library to handle images: PIL(Pilow)
+
+So if you do not have it installed, remember to
 
 ```Bash
 pip install Pillow
@@ -76,7 +89,7 @@ gphotospy
 └── upload
 ```
 
-The first thing we will need then is authorization:
+The first thing we will need, then, is authorization:
 
 ```python
 >>> from gphotospy import authorize
@@ -95,32 +108,41 @@ Now we need to get authorized by Google to proceed:
 ```
 
 The first time around the service wil open your browser to the auth page (in any case it will show also in the terminal the link to follow)
+
 [[img/tut01/auth_terminal.jpg]]
 
-Since our app is not verified Google will show us a failry intimidating page that warns us that the app is not verified.
+Since our app is not (yet) verified, Google will show us a fairly intimidating page that warns us that the app is not verified.
+
 [[img/tut01/auth_page1.jpg]]
 
 Once we finish building our app and we want to pass it to production we have to submit it to Google for review; however for personal use and for testing purposes we do not need to verify our app, we can continue by clicking on `Advanced` (bottom-left corner of the warning message)
+
 [[img/tut01/auth_page2.jpg]]
 
-Now, after another intimidating message we have finally the link _Go to <name-of-your-app>_ which will finally complete the auth process.
+Now, after another intimidating message, we have finally the link _Go to <name-of-your-app>_ which will finally complete the auth process.
 
 We now need to chose our Google account and manage permissions:
+
 [[img/tut01/auth_page3.jpg]]
 
-We need to authorize now two kinds of permissions (called scopes): managing the whole library (media and albums), and sharing. Once we do we have yet another page for recap, just to be sure we really really really (are you sure?) want to authorize our app.
+We need to authorize now two kinds of permissions (called scopes): managing the whole library (media and albums), and sharing.
+
+Once we do authorize them, we have yet another page for recap, just to be sure we really really really (are you sure?) want to authorize our app.
+
 [[img/tut01/auth_page4.jpg]]
 
-All jokes apart, as to date _gphotospy_ does not allow to have othere (more restricted) scopes (the permissions) than these two, such as `read access only`; it might be a feature in one of the future releases of the library. Basically with these two scopes the user allows the app build with _gphotospy_ to access and manage the whole library; well, with some limitations (which we will see)
+All jokes apart, as to date _gphotospy_ does not allow to have other (more restricted) scopes (the permissions) than these two, such as `read access only` (it might be a feature in one of the future releases of the library).
+Basically with these two scopes the user allows the app to access and manage the whole library; well, with some limitations (which we will cover in another tutorial).
 
 So, after giving our consent (remember you have to repeat after me in a loud voice "My name is Major Mira Killian, and I give my consent", otherwise Google will not allow your app) we can close the browser's tab/window and continue: fianally we are authorized.
+
 [[img/tut01/auth_page5.jpg]]
 
-Once the auth is done, the library saves a pickled file, with extension `.token` containing the authorization token. This will allow for repeated uses without the need to authorize all the times.
+Once the auth is done, the library saves a pickled file, with extension `.token` containing the authorization token. This will allow for repeated uses without the need to authorize the app again all the times.
 
 **Warning!** If you are using a versioning system keep this token file out of your commints. For GIT add it to a _.gitignore_ file (together with the authorization keys)
 
-**Note**: If you are going to sumbit your app to Google for review, there are two pages with guidelines you should really read before starting to write out your app: [UX Guidelines](https://developers.google.com/photos/library/guides/ux-guidelines) and the [Acceptable Use Policy](https://developers.google.com/photos/library/guides/acceptable-use). It is better to read them (UX most carefully) in order to structure your app's UX from the beginning in a way accptable for Google.
+**Note**: If you are going to sumbit your app to Google for review, there are two pages with guidelines you should really read before starting to write out your app: [UX Guidelines](https://developers.google.com/photos/library/guides/ux-guidelines) and the [Acceptable Use Policy](https://developers.google.com/photos/library/guides/acceptable-use). It is better to read them (UX most carefully) in order to structure your app's UX from the ground up, in a way acceptable for Google policies.
 
 Back to the code.
 
@@ -154,17 +176,17 @@ Ok, lets start listing our albums.
 ```
 
 The above command will take a little to execute, because it will first poll the API endpoint.
-The other calls will be faster, because the list iterator caches up to 50 albums, before asking for the next batch to the API endpoint. This behavior can be changed through the Album.set_pagination(n) method (see `Album.list()` docstring for more info); however it is not recommended to change it, as the number of calls to the API will increase, and there is a daily [Quota](https://developers.google.com/photos/library/guides/api-limits-quotas#general-quota-limits) set by Google.
+The other calls will be faster, because the list iterator caches up to 50 albums, before asking for the next batch to the API endpoint. This behavior can be changed through the `Album.set_pagination()` method (see `Album.list()` docstring for more info); however it is not recommended to change it, as the number of calls to the API will increase, and there is a daily [Quota](https://developers.google.com/photos/library/guides/api-limits-quotas#general-quota-limits) set by Google.
 
-The list iterator returnsa JSON object of the kind:
+The list iterator returns a JSON object of the kind:
 
-```json
+```javascript
 {
   "id": "album_id",
   "title": "album_title", // Or None
   "productUrl": "album_product_url",
   "coverPhotoBaseUrl": "album_cover_base_url", // do not use directly, it needs extra parameters
-  "coverPhotoMediaItemId": "album_cover_media_item_id", // you can use this to get the cover directly
+  "coverPhotoMediaItemId": "album_cover_media_item_id", // you can use this to get the cover item id
   "isWriteable": "whether_you_can_write_to_this_album_or_not",
   "shareInfo": {}, // Object present only for albums shared through the API
   "mediaItemsCount": "number_of_media_items_in_album"
@@ -172,7 +194,7 @@ The list iterator returnsa JSON object of the kind:
 ```
 
 The object is mapped straight to a Python Dictionary.
-To work with the album we must get its id.
+To work with the album we must get its `id`.
 
 ```python
 >>> first_album_id = first_album.get("id")
@@ -203,11 +225,11 @@ Now we can get a list of all media present in the album
 10
 ```
 
-`Media.search_album()` returns an iterator that we will consume right away with `list()` and assign to the variable `album_media_list`. Whatchout that since it consumes the whole iterator, if the album contains thousands of pictures the `list()` method gets them all. In this case we have only 10 pics.
+`Media.search_album()` returns an iterator that we will consume right away with `list()` and assign to the variable `album_media_list`. Whatchout because `list()` consumes the whole iterator: if the album contains thousands of pictures the `list()` method gets them all. In this case we have only 10 pics.
 
 Each media item is a JSON object (mapped to a dictionary in Python), in this form:
 
-```json
+```javascript
 {
   "id": "media_id",
   "description": "media_description", // If present
@@ -222,9 +244,11 @@ Each media item is a JSON object (mapped to a dictionary in Python), in this for
 
 Since it is the second time we have seen this, there is a difference between _"productUrl"_ and _"baseUrl"_.
 
-The **productUrl** is a link to the media item inside Google Photos; thus it require to be signed in to view it
+- The **productUrl** is a link to the media item inside Google Photos; thus it requires to be signed in to view it
 
-The **baseUrl** allow you to access the bytes of the media items. This allows you, with the right parameters, to download the media item or display it within your app. `baseUrl` is valid for 60 minutes.
+- The **baseUrl** allow you to access the bytes of the media items. This allows you, with the right parameters, to download the media item or display it within your app.
+
+**Warning**: `baseUrl` is valid for 60 minutes only. To use it in production we need to store the item's `id` and ask for the URL again if it is expired.
 
 ## View an image
 
@@ -243,13 +267,12 @@ The following is all the imports needed for this operation (we will use `urlopen
 
 ```python
 >>> import io
->>> import base64
 >>> from urllib.request import urlopen
 >>> from tkinter import *
 >>> from gphotospy.authorize import get_credentials
 ```
 
-Next some is all Tk boilerplate.
+The following code is all Tk boilerplate.
 
 ```python
 >>> root = Tk()
@@ -263,14 +286,17 @@ Let's create and pack a canvas
 >>> canvas.pack(side='top', fill='both', expand='yes')
 ```
 
+I've chose a small canvas, 320X320: feel free to make it bigger if you want to.
+
 Now we construct our url. The parameters we need are the maximum hight and maximum width.
-The url then must be cosntructed this way:
+The url then must be constructed this way:
 
 ```
 <baseUrl>=w<maximum-widht-in-pixel>-h<maximum-hight-in-pixel>
 ```
 
-In this case the windows is 320X320, we will leave a border and get image that are at the maximum of hight or width 300X300.
+In this case the windows is 320X320, so we will leave a border and get an image that is, _at most_, 300 pixels high, and 300 pixel wide.
+
 Thus
 
 ```python
@@ -298,18 +324,22 @@ Now we prapare the image to be displayed, then we display it to the Tk windows
 ```
 
 Now that we added our image it should diplay it in our window.
+
+[[img/tut01/final.jpg]]
+
 Mission accomplished !!!
 
-If you need to put all this in a script, do not formget to pass to the main loop, otherwise the scrit will end as soon as the image is displayed and the window will be terminated.
+If you need to put all this in a script, do not forget to pass the control to the main loop, otherwise the script will end as soon as the image is displayed, and the window will be terminated.
 
-The following is to use the window it in a script and keep it "living on":
+The following is to use in a script to pass the control to the main loop and keep the window "living on":
 
 ```python
 root.mainloop()
 ```
 
-[[img/tut01/final.jpg]]
+For now that's all. 
+We will see some more in another tutorial.
 
-For now that's all. Some more in another tutorial.
+## Code
 
-You can find the whole code in this gist <script src="https://gist.github.com/davidedelpapa/a7eb8e9d269a2a65cd6ed8f6f62ddce8.js"></script>
+You can find the whole code in [this gist](https://gist.github.com/davidedelpapa/a7eb8e9d269a2a65cd6ed8f6f62ddce8)
